@@ -13,6 +13,7 @@ namespace {
   uint32_t lastDhtPoll    = 0;
   uint32_t lastAnalogPoll = 0;
   bool     fresh          = false;
+  bool     dhtFaultInjected = false;   // solo para pruebas
 
   // Media móvil del ruido (buffer circular)
   float    noiseBuf[NOISE_WINDOW];
@@ -60,6 +61,7 @@ namespace {
   void readDht(uint32_t nowMs) {
     TempAndHumidity th = dht.getTempAndHumidity();
     bool valid = (dht.getStatus() == DHTesp::ERROR_NONE) && !isnan(th.temperature) && !isnan(th.humidity);
+    if (dhtFaultInjected) valid = false;
 
     if (valid && (th.temperature < TEMP_MIN_VALID || th.temperature > TEMP_MAX_VALID ||
                   th.humidity    < HUM_MIN_VALID  || th.humidity    > HUM_MAX_VALID)) {
@@ -79,7 +81,8 @@ namespace {
     } else {
       d.dhtReadsFail++;
       if (d.dhtFailsRow < 255) d.dhtFailsRow++;
-      LOGW("SENS", "Lectura DHT22 fallida (%s), seguidas=%u", dht.getStatusString(), d.dhtFailsRow);
+      LOGW("SENS", "Lectura DHT22 fallida (%s), seguidas=%u",
+           dhtFaultInjected ? "fallo inyectado" : dht.getStatusString(), d.dhtFailsRow);
       if (d.dhtFailsRow >= DHT_MAX_FAILS) d.dhtOk = false;
     }
     fresh = true;
@@ -140,6 +143,11 @@ bool takeButtonPress(uint32_t& isrUs) {
   if (pending) { isrUs = btnIsrUs; btnPending = false; }
   portEXIT_CRITICAL(&btnMux);
   return pending;
+}
+
+void injectDhtFault(bool on) {
+  dhtFaultInjected = on;
+  LOGW("TEST", "Inyeccion de fallo DHT22 %s", on ? "ACTIVADA" : "desactivada");
 }
 
 } // namespace Sensors

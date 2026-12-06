@@ -39,4 +39,5 @@ namespace Comms {
   void enqueueEvent(const Event& e);       // no bloqueante
   bool takeCommand(char* buf, size_t len); // no bloqueante
   CommsStats stats();
+  void requestNetDrop();                   // pruebas: fuerza la caída de WiFi
 }
