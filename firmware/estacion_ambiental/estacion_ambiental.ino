@@ -117,6 +117,7 @@ static void pushSnapshot() {
 
 // ---------------------------------------------------------------------------
 void setup() {
+  Serial.setTxBufferSize(1024);   // los logs no bloquean loop() mientras el UART envía
   Serial.begin(115200);
   setCpuFrequencyMhz(CPU_FREQ_MHZ);
   delay(100);   // único delay: solo en arranque, para estabilizar el puerto serie
