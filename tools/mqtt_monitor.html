@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Monitor MQTT · Estación Ambiental</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --mut:#6b7280; --ok:#2e7d32; --warn:#e69500; --bad:#c62828; --blue:#1f6fb2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:16px 24px; background:#1d2330; color:#fff; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  .pill { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; background:#555; }
+  .pill.on { background:var(--ok); } .pill.off { background:var(--bad); }
+  main { padding:20px 24px; display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .card { background:var(--card); border-radius:10px; padding:14px 16px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .card .lbl { font-size:12px; color:var(--mut); text-transform:uppercase; letter-spacing:.04em; }
+  .card .val { font-size:28px; font-weight:700; margin-top:4px; font-variant-numeric: tabular-nums; }
+  .wide { grid-column: 1 / -1; }
+  #estado.NORMAL { color:var(--ok); } #estado.VENTILANDO { color:var(--blue); }
+  #estado.ALARMA { color:var(--bad); } #estado.FALLO_SENSOR { color:var(--warn); }
+  button { border:0; border-radius:8px; padding:8px 12px; margin:4px 4px 0 0; background:#e8ecf2; cursor:pointer; font-weight:600; }
+  button:hover { background:#d7dde7; }
+  input { padding:7px 9px; border:1px solid #ccd; border-radius:8px; width:90px; }
+  pre { margin:0; max-height:260px; overflow:auto; font-size:12px; background:#0f1420; color:#cfe3ff; padding:10px; border-radius:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Estación Ambiental · <span id="topic"></span></h1>
+  <span>Broker: <span id="conn" class="pill">conectando…</span></span>
+  <span>Placa: <span id="dev" class="pill">?</span></span>
+</header>
+<main>
+  <div class="card"><div class="lbl">Estado</div><div class="val" id="estado">—</div></div>
+  <div class="card"><div class="lbl">Temperatura</div><div class="val"><span id="t">—</span> ºC</div></div>
+  <div class="card"><div class="lbl">Humedad</div><div class="val"><span id="h">—</span> %</div></div>
+  <div class="card"><div class="lbl">Luz</div><div class="val"><span id="lux">—</span> lx</div></div>
+  <div class="card"><div class="lbl">Ruido (pico)</div><div class="val"><span id="ruido">—</span> dB <small id="pico"></small></div></div>
+  <div class="card"><div class="lbl">Ventilador</div><div class="val" id="vent">—</div></div>
+  <div class="card"><div class="lbl">Iluminación</div><div class="val"><span id="luz">—</span> %</div></div>
+  <div class="card"><div class="lbl">RTT broker / RSSI</div><div class="val" style="font-size:20px"><span id="rtt">—</span> ms · <span id="rssi">—</span> dBm</div></div>
+
+  <div class="card wide">
+    <div class="lbl">Comandos</div>
+    <button data-c="FAN_ON">Ventilador ON</button>
+    <button data-c="FAN_OFF">Ventilador OFF</button>
+    <button data-c="FAN_AUTO">Ventilador AUTO</button>
+    <button data-c="ACK">Silenciar alarma</button>
+    &nbsp; TFAN <input id="tfan" type="number" step="0.5" value="28"> <button id="btfan">Aplicar</button>
+    &nbsp; TALARM <input id="talarm" type="number" step="0.5" value="35"> <button id="btalarm">Aplicar</button>
+  </div>
+  <div class="card wide"><div class="lbl">Eventos (…/evento)</div><pre id="ev"></pre></div>
+  <div class="card wide"><div class="lbl">Última telemetría (JSON)</div><pre id="raw"></pre></div>
+</main>
+<script>
+  const BASE = new URLSearchParams(location.search).get('base') || 'nebrija/se/estacion-01';
+  document.getElementById('topic').textContent = BASE;
+  const $ = id => document.getElementById(id);
+  const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { clientId: 'monitor-' + Math.random().toString(16).slice(2, 8) });
+
+  client.on('connect', () => { $('conn').textContent = 'conectado'; $('conn').className = 'pill on'; client.subscribe(BASE + '/#'); });
+  client.on('close',   () => { $('conn').textContent = 'desconectado'; $('conn').className = 'pill off'; });
+
+  client.on('message', (topic, payload) => {
+    const txt = payload.toString();
+    if (topic.endsWith('/status')) { $('dev').textContent = txt; $('dev').className = 'pill ' + (txt === 'online' ? 'on' : 'off'); return; }
+    if (topic.endsWith('/evento')) {
+      const line = new Date().toLocaleTimeString() + '  ' + txt + '\n';
+      $('ev').textContent = line + $('ev').textContent; return;
+    }
+    if (topic.endsWith('/telemetria')) {
+      let d; try { d = JSON.parse(txt); } catch { return; }
+      $('raw').textContent = JSON.stringify(d, null, 2);
+      $('estado').textContent = d.estado; $('estado').className = 'val ' + d.estado;
+      $('t').textContent = d.t?.toFixed(1); $('h').textContent = d.h?.toFixed(0);
+      $('lux').textContent = Math.round(d.lux); $('ruido').textContent = d.ruido?.toFixed(0);
+      $('pico').textContent = '(' + d.ruido_pico?.toFixed(0) + ')';
+      $('vent').textContent = (d.vent ? 'ON' : 'OFF') + ' · ' + d.vent_modo;
+      $('luz').textContent = d.luz; $('rtt').textContent = d.rtt_ms; $('rssi').textContent = d.rssi;
+    }
+  });
+
+  const send = c => client.publish(BASE + '/cmd', c, { qos: 1 });
+  document.querySelectorAll('button[data-c]').forEach(b => b.onclick = () => send(b.dataset.c));
+  $('btfan').onclick   = () => send('TFAN=' + $('tfan').value);
+  $('btalarm').onclick = () => send('TALARM=' + $('talarm').value);
+</script>
+</body>
+</html>
