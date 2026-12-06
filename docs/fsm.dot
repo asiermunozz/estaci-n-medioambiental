@@ -1,0 +1,11 @@
+digraph F {
+  rankdir=LR; node [shape=circle, style=filled, fontname="Helvetica-Bold", fontsize=11, width=1.3, fixedsize=true];
+  edge [fontname="Helvetica", fontsize=9];
+  N [label="NORMAL", fillcolor="#d9ead3"]; V [label="VENTILANDO", fillcolor="#dbeaf7"];
+  A [label="ALARMA", fillcolor="#f4cccc"]; F [label="FALLO\nSENSOR", fillcolor="#eeeeee"];
+  N -> V [label="T ≥ 28 ºC ó H ≥ 70 %"]; V -> N [label="T < 26 ºC y H < 65 %"];
+  N -> A [label="T ≥ 35 ºC ó\nruido ≥ 85 dB durante 2 s"]; V -> A [label="ídem"];
+  A -> N [label="T < 34 ºC y ruido < 80 dB"]; A -> V [label="condición alarma desaparece\ny sigue T/H alta"];
+  N -> F [label="3 lecturas DHT22\nfallidas seguidas"]; V -> F; F -> N [label="lectura válida"];
+  F -> A [label="ruido ≥ 85 dB 2 s"];
+}

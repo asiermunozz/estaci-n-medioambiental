@@ -1,0 +1,29 @@
+digraph G {
+  rankdir=LR; nodesep=0.35; ranksep=0.6;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#555555"];
+  edge [fontname="Helvetica", fontsize=9, color="#444444"];
+  subgraph cluster_in { label="ENTRADAS"; style="rounded,dashed"; color="#2a7ab0"; fontname="Helvetica-Bold";
+    dht [label="DHT22\nTemp / Humedad\nGPIO15", fillcolor="#dbeaf7"];
+    ldr [label="Módulo LDR\nLuz (lux)\nGPIO34 · ADC1", fillcolor="#dbeaf7"];
+    snd [label="Sensor de ruido\n(slider en Wokwi)\nGPIO35 · ADC1", fillcolor="#dbeaf7"];
+    btn [label="Pulsador ACK\nGPIO4 · ISR FALLING", fillcolor="#dbeaf7"];
+    cmdin [label="Comandos MQTT\n…/cmd", fillcolor="#e6e0f3"];
+  }
+  subgraph cluster_cpu { label="ESP32 · procesado local"; style="rounded"; color="#333333"; fontname="Helvetica-Bold";
+    drv [label="Drivers sensores\nvalidación de rango\nEMA · media móvil 1 s", fillcolor="#fff2cc"];
+    fsm [label="Lógica (FSM)\nNORMAL · VENTILANDO\nALARMA · FALLO_SENSOR\nhistéresis + temporización", fillcolor="#ffe599"];
+    act [label="Drivers actuadores\nrelé · PWM · tono · LCD", fillcolor="#fff2cc"];
+    com [label="Tarea comms (núcleo 0)\nWiFi + MQTT\ncolas FreeRTOS + mutex", fillcolor="#fff2cc"];
+  }
+  subgraph cluster_out { label="SALIDAS"; style="rounded,dashed"; color="#3d8b3d"; fontname="Helvetica-Bold";
+    fan [label="Relé → Ventilador\nGPIO26", fillcolor="#d9ead3"];
+    leds [label="LEDs OK / ALARMA\nGPIO25 / 32", fillcolor="#d9ead3"];
+    luz [label="LED iluminación PWM\nGPIO33", fillcolor="#d9ead3"];
+    bz [label="Zumbador\nGPIO27", fillcolor="#d9ead3"];
+    lcd [label="LCD 16x2 I2C\nGPIO21/22", fillcolor="#d9ead3"];
+    mq [label="Broker MQTT\ntelemetría · eventos\nstatus (LWT)", fillcolor="#e6e0f3"];
+  }
+  dht -> drv; ldr -> drv; snd -> drv; btn -> fsm [label="flag + t(µs)"];
+  drv -> fsm; fsm -> act; act -> fan; act -> leds; act -> luz; act -> bz; act -> lcd;
+  fsm -> com [label="eventos"]; com -> mq; cmdin -> com; com -> fsm [label="cola cmds"];
+}
