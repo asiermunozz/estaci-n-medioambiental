@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "author": "Adrián Oliva Pizarro, Asier Muñoz",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht1", "top": -153.3, "left": -168.6, "attrs": { "temperature": "24", "humidity": "45" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr1", "top": -64, "left": -316, "attrs": {} },
+    { "type": "wokwi-slide-potentiometer", "id": "noise", "top": 120, "left": -340, "attrs": { "travelLength": "30" } },
+    { "type": "wokwi-pushbutton", "id": "btn1", "top": 240, "left": -180, "attrs": { "color": "red", "label": "ACK" } },
+    { "type": "wokwi-relay-module", "id": "relay1", "top": -150, "left": 200, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledFan", "top": -230, "left": 400, "attrs": { "color": "blue", "label": "VENTILADOR" } },
+    { "type": "wokwi-resistor", "id": "rFan", "top": -160, "left": 380, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "ledOk", "top": 30, "left": 260, "attrs": { "color": "green", "label": "OK" } },
+    { "type": "wokwi-led", "id": "ledLight", "top": 30, "left": 310, "attrs": { "color": "yellow", "label": "LUZ" } },
+    { "type": "wokwi-led", "id": "ledAlarm", "top": 30, "left": 360, "attrs": { "color": "red", "label": "ALARMA" } },
+    { "type": "wokwi-resistor", "id": "rOk", "top": 110, "left": 240, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "rLight", "top": 110, "left": 290, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "rAlarm", "top": 110, "left": 340, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-buzzer", "id": "bz1", "top": 180, "left": 400, "attrs": { "volume": "0.1" } },
+    { "type": "wokwi-lcd1602", "id": "lcd1", "top": 300, "left": 120, "attrs": { "pins": "i2c" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "dht1:VCC", "esp:3V3", "red", [] ],
+    [ "dht1:GND", "esp:GND.1", "black", [] ],
+    [ "dht1:SDA", "esp:15", "green", [] ],
+
+    [ "ldr1:VCC", "esp:3V3", "red", [] ],
+    [ "ldr1:GND", "esp:GND.1", "black", [] ],
+    [ "ldr1:AO", "esp:34", "orange", [] ],
+
+    [ "noise:VCC", "esp:3V3", "red", [] ],
+    [ "noise:GND", "esp:GND.1", "black", [] ],
+    [ "noise:SIG", "esp:35", "purple", [] ],
+
+    [ "btn1:1.l", "esp:4", "gold", [] ],
+    [ "btn1:2.l", "esp:GND.2", "black", [] ],
+
+    [ "relay1:VCC", "esp:5V", "red", [] ],
+    [ "relay1:GND", "esp:GND.2", "black", [] ],
+    [ "relay1:IN", "esp:26", "blue", [] ],
+    [ "relay1:COM", "esp:5V", "red", [] ],
+    [ "relay1:NO", "rFan:1", "blue", [] ],
+    [ "rFan:2", "ledFan:A", "blue", [] ],
+    [ "ledFan:C", "esp:GND.2", "black", [] ],
+
+    [ "esp:25", "rOk:1", "green", [] ],
+    [ "rOk:2", "ledOk:A", "green", [] ],
+    [ "ledOk:C", "esp:GND.2", "black", [] ],
+    [ "esp:33", "rLight:1", "yellow", [] ],
+    [ "rLight:2", "ledLight:A", "yellow", [] ],
+    [ "ledLight:C", "esp:GND.2", "black", [] ],
+    [ "esp:32", "rAlarm:1", "red", [] ],
+    [ "rAlarm:2", "ledAlarm:A", "red", [] ],
+    [ "ledAlarm:C", "esp:GND.2", "black", [] ],
+
+    [ "bz1:2", "esp:27", "magenta", [] ],
+    [ "bz1:1", "esp:GND.2", "black", [] ],
+
+    [ "lcd1:VCC", "esp:5V", "red", [] ],
+    [ "lcd1:GND", "esp:GND.2", "black", [] ],
+    [ "lcd1:SDA", "esp:21", "cyan", [] ],
+    [ "lcd1:SCL", "esp:22", "violet", [] ]
+  ],
+  "dependencies": {}
+}

@@ -1,0 +1,4 @@
+# Librerías que instala Wokwi para compilar (mismas que en Arduino IDE)
+DHT sensor library for ESPx
+PubSubClient
+LiquidCrystal I2C
