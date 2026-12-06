@@ -221,6 +221,8 @@ void begin() {
   uint64_t mac = ESP.getEfuseMac();
   snprintf(clientId, sizeof(clientId), "%s-%04X", DEVICE_ID, (uint16_t)(mac >> 32));
 
+  WiFi.persistent(false);   // no guardar SSID en NVS: escribir flash congela la caché
+                            // de AMBOS núcleos (~110 ms de loop() bloqueado, ver P13)
   WiFi.mode(WIFI_STA);
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setCallback(onMessage);
