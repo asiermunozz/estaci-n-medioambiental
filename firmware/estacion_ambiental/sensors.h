@@ -31,4 +31,8 @@ namespace Sensors {
   // Pulsador (interrupción). Devuelve true una sola vez por pulsación válida
   // y en isrUs el instante (micros) en que saltó la ISR.
   bool takeButtonPress(uint32_t& isrUs);
+
+  // Inyección de fallos para pruebas (comando TEST_DHT=1/0): simula un DHT22
+  // desconectado sin tocar el cableado.
+  void injectDhtFault(bool on);
 }

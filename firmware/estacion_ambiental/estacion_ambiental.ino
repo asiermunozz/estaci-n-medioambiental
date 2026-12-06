@@ -64,6 +64,17 @@ static void printStats() {
        (unsigned long)cs.lastRttMs, (unsigned long)cs.wifiReconnects, (unsigned long)cs.mqttReconnects);
 }
 
+// Comandos comunes a MQTT y puerto serie. Los TEST_* son ganchos de pruebas.
+static void handleAnyCommand(const char* c) {
+  if      (!strcasecmp(c, "stats"))      printStats();
+  else if (!strcasecmp(c, "help"))
+    LOGI("CMD", "stats | FAN_ON | FAN_OFF | FAN_AUTO | ACK | TFAN=x | TALARM=x | HFAN=x | NOISE=x | TEST_DHT=0/1 | TEST_NET_DROP");
+  else if (!strcasecmp(c, "TEST_DHT=1")) Sensors::injectDhtFault(true);
+  else if (!strcasecmp(c, "TEST_DHT=0")) Sensors::injectDhtFault(false);
+  else if (!strcasecmp(c, "TEST_NET_DROP")) Comms::requestNetDrop();
+  else Logic::handleCommand(c);
+}
+
 // Lectura de comandos por puerto serie sin bloquear (carácter a carácter)
 static void pollSerial() {
   while (Serial.available()) {
@@ -71,12 +82,7 @@ static void pollSerial() {
     if (c == '\r') continue;
     if (c == '\n') {
       serialBuf[serialLen] = 0;
-      if (serialLen > 0) {
-        if (!strcasecmp(serialBuf, "stats")) printStats();
-        else if (!strcasecmp(serialBuf, "help"))
-          LOGI("CMD", "stats | FAN_ON | FAN_OFF | FAN_AUTO | ACK | TFAN=x | TALARM=x | HFAN=x | NOISE=x");
-        else Logic::handleCommand(serialBuf);
-      }
+      if (serialLen > 0) handleAnyCommand(serialBuf);
       serialLen = 0;
     } else if (serialLen < sizeof(serialBuf) - 1) {
       serialBuf[serialLen++] = c;
@@ -136,7 +142,7 @@ void loop() {
   if (Sensors::takeButtonPress(isrUs)) Logic::onButton(isrUs);
 
   char cmd[48];
-  while (Comms::takeCommand(cmd, sizeof(cmd))) Logic::handleCommand(cmd);
+  while (Comms::takeCommand(cmd, sizeof(cmd))) handleAnyCommand(cmd);
   pollSerial();
 
   if (now - lastLogic >= PERIOD_LOGIC_MS) {

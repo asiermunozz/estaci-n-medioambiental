@@ -41,6 +41,7 @@ namespace {
   uint32_t lastPingMs  = 0;
   uint32_t pingSentMs  = 0;
   char     clientId[32];
+  volatile bool dropRequested = false;     // pruebas (escrito por loop, leído por comms)
 
   void setStat(void (*fn)(CommsStats&)) {
     xSemaphoreTake(snapMux, portMAX_DELAY); fn(st); xSemaphoreGive(snapMux);
@@ -173,6 +174,12 @@ namespace {
     LOGI("COMM", "Tarea de comunicaciones en nucleo %d", xPortGetCoreID());
     for (;;) {
       uint32_t now = millis();
+      if (dropRequested) {
+        dropRequested = false;
+        LOGW("TEST", "Caida de red forzada: desconectando MQTT y WiFi");
+        mqtt.disconnect();
+        WiFi.disconnect();
+      }
       manageLink(now);
 
       if (link == Link::ONLINE) {
@@ -244,6 +251,8 @@ bool takeCommand(char* buf, size_t len) {
   strncpy(buf, tmp, len - 1); buf[len - 1] = 0;
   return true;
 }
+
+void requestNetDrop() { dropRequested = true; }
 
 CommsStats stats() {
   CommsStats c;
