@@ -41,14 +41,15 @@ namespace {
     return isnan(prev) ? x : (a * x + (1.0f - a) * prev);
   }
 
-  // Conversión ADC -> lux para el módulo LDR (GL5528, gamma 0,7, RL10 = 50 kΩ,
-  // resistencia fija 2 kΩ en el divisor; mismo modelo que usa Wokwi)
+  // Conversión ADC -> lux para el módulo LDR (GL5528, gamma 0,7, RL10 = 50 kΩ).
+  // Divisor: LDR a GND y 10 kΩ a VCC -> V = VCC·R/(R+10k)  =>  R = 10k·V/(VCC-V)
+  // (Corregido tras la prueba P03: la fórmula de ejemplo para 5 V daba +80 % de error a 3,3 V)
   float adcToLux(int raw) {
     const float GAMMA = 0.7f, RL10 = 50.0f, VCC = 3.3f;
     float v = raw / 4095.0f * VCC;
     if (v >= VCC - 0.01f) v = VCC - 0.01f;          // evita división por 0
     if (v <= 0.001f)      v = 0.001f;
-    float r = 2000.0f * v / (1.0f - v / VCC);
+    float r = 10000.0f * v / (VCC - v);
     return powf(RL10 * 1e3f * powf(10.0f, GAMMA) / r, 1.0f / GAMMA);
   }
 
