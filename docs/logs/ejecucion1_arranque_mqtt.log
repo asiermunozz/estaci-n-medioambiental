@@ -1,0 +1,27 @@
+# Wokwi (navegador del portátil adriolv-thinkpad-x1-yoga-3rd) - 06/12/2026 - firmware v1.0.0 (antes del fix de lux)
+# Panel del navegador oculto -> simulación al 3 % de velocidad real
+entry 0x400805dc
+[    1573 ms][INFO ][MAIN] === Estacion Ambiental estacion-01 v1.0.0 | CPU 80 MHz | core 1 ===
+[    2663 ms][INFO ][ACT ] LCD 16x2 detectado en 0x27
+[    2664 ms][INFO ][ACT ] Actuadores inicializados en estado seguro
+[    2665 ms][INFO ][SENS] Sensores inicializados (DHT22 GPIO15, LDR GPIO34, ruido GPIO35, boton GPIO4)
+[    2678 ms][INFO ][FSM ] Logica iniciada. Umbrales: vent T>=28.0 H>=70.0 | alarma T>=35.0 ruido>=85.0 dB
+[    2923 ms][INFO ][COMM] Tarea de comunicaciones en nucleo 0
+[    2923 ms][INFO ][WIFI] Conectando a 'Wokwi-GUEST'...
+[    3078 ms][INFO ][MAIN] Arranque completado. Escribe 'help' para ver comandos.
+[    4318 ms][INFO ][WIFI] Conectado. IP=10.10.0.2 RSSI=-60 dBm (en 1394 ms)
+[    4329 ms][INFO ][MQTT] Conectando a broker.hivemq.com:1883 como estacion-01-1001...
+[    4452 ms][INFO ][MQTT] Conectado al broker
+[    4460 ms][INFO ][MQTT] Telemetria publicada (298 bytes)
+[    4536 ms][INFO ][MQTT] RTT broker = 207 ms
+[    5996 ms][WARN ][MQTT] Conexion MQTT perdida (rc=-3)
+[    6006 ms][INFO ][MQTT] Conectando a broker.hivemq.com:1883 como estacion-01-1001...
+[    6085 ms][INFO ][MQTT] Conectado al broker
+[    6094 ms][INFO ][MQTT] Telemetria publicada (303 bytes)
+[    7636 ms][WARN ][MQTT] Conexion MQTT perdida (rc=-3)
+[    7646 ms][INFO ][MQTT] Conectando a broker.hivemq.com:1883 como estacion-01-1001...
+[    7718 ms][INFO ][MQTT] Conectado al broker
+[    7727 ms][INFO ][MQTT] Telemetria publicada (303 bytes)
+# Nota: con la simulación al 3 %, 1,5 s simulados son ~45 s reales > keepalive del broker (30 s x 1,5).
+# El broker cierra la sesión y el firmware se reconecta solo en <100 ms simulados (prueba de robustez espontánea).
+# LCD en esta ejecución: "24.0C  45% NORM | 30dB  905lx V0" con el LDR a 500 lux -> error de conversión (ver P03).

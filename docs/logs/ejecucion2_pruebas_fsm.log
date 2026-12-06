@@ -1,0 +1,34 @@
+# Wokwi (navegador del portátil) - 06/12/2026 - firmware con fix de lux + ganchos TEST_*
+# Marcas de las pruebas (tiempo simulado): P04 T=30 @00:22.2 | P05 T=27 @00:33.2 | P05b T=25 @00:47.6 | P06 H=75 @00:54.8 | P07 T=40 @01:07.1
+[    1573 ms][INFO ][MAIN] === Estacion Ambiental estacion-01 v1.0.0 | CPU 80 MHz | core 1 ===
+[    2664 ms][INFO ][ACT ] LCD 16x2 detectado en 0x27
+[    2664 ms][INFO ][ACT ] Actuadores inicializados en estado seguro
+[    2666 ms][INFO ][SENS] Sensores inicializados (DHT22 GPIO15, LDR GPIO34, ruido GPIO35, boton GPIO4)
+[    2679 ms][INFO ][FSM ] Logica iniciada. Umbrales: vent T>=28.0 H>=70.0 | alarma T>=35.0 ruido>=85.0 dB
+[    2924 ms][INFO ][COMM] Tarea de comunicaciones en nucleo 0
+[    2924 ms][INFO ][WIFI] Conectando a 'Wokwi-GUEST'...
+[    3079 ms][INFO ][MAIN] Arranque completado. Escribe 'help' para ver comandos.
+[   17928 ms][WARN ][WIFI] Timeout de conexion, reintento en 2000 ms
+[   19928 ms][INFO ][WIFI] Conectando a 'Wokwi-GUEST'...
+[   29143 ms][INFO ][ACT ] Ventilador ON
+[   29144 ms][INFO ][FSM ] NORMAL->VENTILANDO (temperatura) | latencia deteccion->accion 547 us
+[   30000 ms][INFO ][STAT] estado=VENTILANDO T=28.56 H=45.0 lux=100 ruido=30.0dB vent=ON(AUTO) luz=99%
+[   30001 ms][INFO ][STAT] DHT ok=14 fail=0 outliers=0 | transiciones=1 alarmas=0 acks=0
+[   30014 ms][INFO ][STAT] lat ult=547 us max=547 us ack=0 us | loop max=113837 us | heap=214992
+[   30026 ms][INFO ][STAT] WiFi=DOWN MQTT=DOWN RSSI=0 pub=0 fail=0 cmds=0 rtt=0 ms reconWiFi=1 reconMQTT=0
+[   34934 ms][WARN ][WIFI] Timeout de conexion, reintento en 4000 ms
+[   38934 ms][INFO ][WIFI] Conectando a 'Wokwi-GUEST'...
+[   53143 ms][INFO ][ACT ] Ventilador OFF
+[   53144 ms][INFO ][FSM ] VENTILANDO->NORMAL (condiciones OK) | latencia deteccion->accion 549 us
+[   53942 ms][WARN ][WIFI] Timeout de conexion, reintento en 8000 ms
+[   60000 ms][INFO ][STAT] estado=NORMAL T=25.26 H=64.7 lux=100 ruido=30.0dB vent=OFF(AUTO) luz=99%
+[   60001 ms][INFO ][STAT] DHT ok=29 fail=0 outliers=0 | transiciones=2 alarmas=0 acks=0
+[   60014 ms][INFO ][STAT] lat ult=549 us max=549 us ack=0 us | loop max=113837 us | heap=214992
+[   60015 ms][INFO ][STAT] WiFi=DOWN MQTT=DOWN RSSI=0 pub=0 fail=0 cmds=0 rtt=0 ms reconWiFi=3 reconMQTT=0
+[   61942 ms][INFO ][WIFI] Conectando a 'Wokwi-GUEST'...
+[   65144 ms][INFO ][ACT ] Ventilador ON
+[   65144 ms][INFO ][FSM ] NORMAL->VENTILANDO (humedad) | latencia deteccion->accion 502 us
+[   75145 ms][INFO ][FSM ] VENTILANDO->ALARMA (temperatura) | latencia deteccion->accion 1568 us
+[   76949 ms][WARN ][WIFI] Timeout de conexion, reintento en 16000 ms
+# Estado observado tras P07: LCD "37.5C  54% ALRM | 30dB  100lx V1", zumbador con señal, LED rojo parpadeando, relé ON.
+# LCD con LDR a 100 lux tras el fix: "100lx" (antes del fix daba 905 lx para 500 lux).
