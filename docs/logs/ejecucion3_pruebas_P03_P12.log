@@ -1,0 +1,74 @@
+# Wokwi (navegador del portátil) - 06/12/2026 - firmware con fix lux + buffer TX serie + ganchos TEST_*
+# WiFi-GUEST sin servicio en esta ejecución (netwi.wokwi.com rechazó el WebSocket) -> pruebas offline
+# Marcas (tiempo simulado): P03 lux 500/1000/50 @00:08-00:18 | P09 pulso 90 dB 1 s @00:35.7-00:36.7
+#   P10 ruido 90 dB sostenido @00:40.9 | P08 botón ACK @00:45.9 | P10b ruido a 30 dB @00:50.4
+#   P12 TEST_DHT=1 @00:53.4 | P12b TEST_DHT=0 @01:01.5 | P11 comandos por serie @01:54.4
+[    1574 ms][INFO ][MAIN] === Estacion Ambiental estacion-01 v1.0.0 | CPU 80 MHz | core 1 ===
+[    2664 ms][INFO ][ACT ] LCD 16x2 detectado en 0x27
+[    2665 ms][INFO ][ACT ] Actuadores inicializados en estado seguro
+[    2666 ms][INFO ][SENS] Sensores inicializados (DHT22 GPIO15, LDR GPIO34, ruido GPIO35, boton GPIO4)
+[    2668 ms][INFO ][FSM ] Logica iniciada. Umbrales: vent T>=28.0 H>=70.0 | alarma T>=35.0 ruido>=85.0 dB
+[    2903 ms][INFO ][COMM] Tarea de comunicaciones en nucleo 0
+[    2903 ms][INFO ][WIFI] Conectando a 'Wokwi-GUEST'...
+[    3060 ms][INFO ][MAIN] Arranque completado. Escribe 'help' para ver comandos.
+[   10174 ms][INFO ][STAT] estado=NORMAL T=24.00 H=45.0 lux=500 ruido=30.0dB vent=OFF(AUTO) luz=42%
+[   10176 ms][INFO ][STAT] DHT ok=4 fail=0 outliers=0 | transiciones=0 alarmas=0 acks=0
+[   10177 ms][INFO ][STAT] lat ult=0 us max=0 us ack=0 us | loop max=7200 us | heap=213716
+[   10178 ms][INFO ][STAT] WiFi=DOWN MQTT=DOWN RSSI=0 pub=0 fail=0 cmds=0 rtt=0 ms reconWiFi=0 reconMQTT=0
+[   14708 ms][INFO ][STAT] estado=NORMAL T=24.00 H=45.0 lux=998 ruido=30.0dB vent=OFF(AUTO) luz=0%
+[   14709 ms][INFO ][STAT] DHT ok=6 fail=0 outliers=0 | transiciones=0 alarmas=0 acks=0
+[   14710 ms][INFO ][STAT] lat ult=0 us max=0 us ack=0 us | loop max=63304 us | heap=213716
+[   14711 ms][INFO ][STAT] WiFi=DOWN MQTT=DOWN RSSI=0 pub=0 fail=0 cmds=0 rtt=0 ms reconWiFi=0 reconMQTT=0
+[   17774 ms][INFO ][STAT] estado=NORMAL T=24.00 H=45.0 lux=53 ruido=30.0dB vent=OFF(AUTO) luz=100%
+[   17776 ms][INFO ][STAT] DHT ok=8 fail=0 outliers=0 | transiciones=0 alarmas=0 acks=0
+[   17777 ms][INFO ][STAT] lat ult=0 us max=0 us ack=0 us | loop max=63306 us | heap=213716
+[   17778 ms][INFO ][STAT] WiFi=DOWN MQTT=DOWN RSSI=0 pub=0 fail=0 cmds=0 rtt=0 ms reconWiFi=0 reconMQTT=0
+[   17907 ms][WARN ][WIFI] Timeout de conexion, reintento en 2000 ms
+[   19907 ms][INFO ][WIFI] Conectando a 'Wokwi-GUEST'...
+[   30000 ms][INFO ][STAT] estado=NORMAL T=24.00 H=45.0 lux=50 ruido=90.0dB vent=OFF(AUTO) luz=100%
+[   30002 ms][INFO ][STAT] DHT ok=14 fail=0 outliers=0 | transiciones=0 alarmas=0 acks=0
+[   30003 ms][INFO ][STAT] lat ult=0 us max=0 us ack=0 us | loop max=63306 us | heap=213708
+[   30004 ms][INFO ][STAT] WiFi=DOWN MQTT=DOWN RSSI=0 pub=0 fail=0 cmds=0 rtt=0 ms reconWiFi=1 reconMQTT=0
+[   34914 ms][WARN ][WIFI] Timeout de conexion, reintento en 4000 ms
+[   38914 ms][INFO ][WIFI] Conectando a 'Wokwi-GUEST'...
+[   43825 ms][INFO ][FSM ] NORMAL->ALARMA (ruido) | latencia deteccion->accion 1679 us
+[   45940 ms][INFO ][FSM ] Alarma reconocida por pulsador | latencia ISR->zumbador OFF 961 us
+[   46039 ms][INFO ][FSM ] Pulsador sin efecto (estado ALARMA)
+[   50523 ms][INFO ][FSM ] ALARMA->NORMAL (condiciones OK) | latencia deteccion->accion 48 us
+[   53408 ms][WARN ][TEST] Inyeccion de fallo DHT22 ACTIVADA
+[   53920 ms][WARN ][WIFI] Timeout de conexion, reintento en 8000 ms
+[   55065 ms][WARN ][SENS] Lectura DHT22 fallida (fallo inyectado), seguidas=1
+[   57065 ms][WARN ][SENS] Lectura DHT22 fallida (fallo inyectado), seguidas=2
+[   59065 ms][WARN ][SENS] Lectura DHT22 fallida (fallo inyectado), seguidas=3
+[   59124 ms][INFO ][FSM ] NORMAL->FALLO_SENSOR (DHT22 sin respuesta) | latencia deteccion->accion 45 us
+[   60000 ms][INFO ][STAT] estado=FALLO_SENSOR T=24.00 H=45.0 lux=50 ruido=30.0dB vent=OFF(AUTO) luz=100%
+[   60001 ms][INFO ][STAT] DHT ok=26 fail=3 outliers=0 | transiciones=3 alarmas=1 acks=1
+[   60003 ms][INFO ][STAT] lat ult=45 us max=1679 us ack=961 us | loop max=113486 us | heap=207568
+[   60004 ms][INFO ][STAT] WiFi=DOWN MQTT=DOWN RSSI=0 pub=0 fail=0 cmds=0 rtt=0 ms reconWiFi=3 reconMQTT=0
+[   61065 ms][WARN ][SENS] Lectura DHT22 fallida (fallo inyectado), seguidas=4
+[   61508 ms][WARN ][TEST] Inyeccion de fallo DHT22 desactivada
+[   61920 ms][INFO ][WIFI] Conectando a 'Wokwi-GUEST'...
+[   63124 ms][INFO ][FSM ] FALLO_SENSOR->NORMAL (condiciones OK) | latencia deteccion->accion 46 us
+[   76926 ms][WARN ][WIFI] Timeout de conexion, reintento en 16000 ms
+[   90000 ms][INFO ][STAT] estado=NORMAL T=24.00 H=45.0 lux=50 ruido=30.0dB vent=OFF(AUTO) luz=100%
+[   90002 ms][INFO ][STAT] DHT ok=40 fail=4 outliers=0 | transiciones=4 alarmas=1 acks=1
+[   90003 ms][INFO ][STAT] lat ult=46 us max=1679 us ack=961 us | loop max=113486 us | heap=207568
+[   90004 ms][INFO ][STAT] WiFi=DOWN MQTT=DOWN RSSI=0 pub=0 fail=0 cmds=0 rtt=0 ms reconWiFi=4 reconMQTT=0
+[   92926 ms][INFO ][WIFI] Conectando a 'Wokwi-GUEST'...
+[  107934 ms][WARN ][WIFI] Timeout de conexion, reintento en 30000 ms
+[  114374 ms][INFO ][CMD ] Comando aplicado: FAN_ON (ventilador=ON)
+[  114424 ms][INFO ][ACT ] Ventilador ON
+[  114941 ms][INFO ][CMD ] Comando aplicado: FAN_AUTO (ventilador=AUTO)
+[  115024 ms][INFO ][ACT ] Ventilador OFF
+[  115507 ms][INFO ][CMD ] Comando aplicado: TFAN=23 (ventilador=AUTO)
+[  115524 ms][INFO ][ACT ] Ventilador ON
+[  115525 ms][INFO ][FSM ] NORMAL->VENTILANDO (temperatura) | latencia deteccion->accion 442 us
+[  116307 ms][WARN ][CMD ] Comando no reconocido o fuera de rango: 'HOLA'
+[  116707 ms][WARN ][CMD ] Comando no reconocido o fuera de rango: 'TFAN=999'
+[  117107 ms][INFO ][CMD ] Comando aplicado: TFAN=28 (ventilador=AUTO)
+[  117173 ms][INFO ][ACT ] Ventilador OFF
+[  117174 ms][INFO ][FSM ] VENTILANDO->NORMAL (condiciones OK) | latencia deteccion->accion 520 us
+# Observaciones: LCD con LDR a 500/1000/50 lux -> "500lx"/"999lx"/"52lx" (fix P03 verificado).
+# P09: pulso de 1 s a 90 dB -> sin alarma. P10: alarma a los 2,9 s del inicio del ruido (media 1 s + 2 s).
+# P08: zumbador OFF y LED rojo sigue parpadeando; el rebote al soltar genera un 2º flanco ignorado ("sin efecto").
+# loop max 63 ms / 113 ms coincide con WiFi.begin()/disconnect() -> escrituras NVS (fix: WiFi.persistent(false)).
