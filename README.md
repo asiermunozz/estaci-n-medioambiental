@@ -135,15 +135,22 @@ Si se pierde la conexión, se reconecta con espera creciente (de 2 a 30 s) sin a
 
 | Librería | Versión | Origen | Uso |
 |---|---|---|---|
-| esp32 Arduino core (Espressif) | ver `docs/pruebas.md` | <https://github.com/espressif/arduino-esp32> | WiFi, FreeRTOS, LEDC, ADC, watchdog |
-| DHT sensor library for ESPx (beegee-tokyo) | ver `docs/pruebas.md` | <https://github.com/beegee-tokyo/DHTesp> | Lectura del DHT22 |
+| esp32 Arduino core (Espressif) | 3.x | <https://github.com/espressif/arduino-esp32> | WiFi, FreeRTOS, LEDC, ADC, watchdog |
+| DHT sensor library for ESPx (beegee-tokyo) | 1.19 | <https://github.com/beegee-tokyo/DHTesp> | Lectura del DHT22 |
 | PubSubClient (Nick O'Leary) | 2.8 | <https://github.com/knolleary/pubsubclient> | Cliente MQTT |
 | LiquidCrystal I2C (Frank de Brabander) | 1.1.2 | <https://github.com/johnrickman/LiquidCrystal_I2C> | Pantalla LCD 16x2 |
 | MQTT.js (solo para la herramienta web) | 5.x (CDN) | <https://github.com/mqttjs/MQTT.js> | Panel `tools/mqtt_monitor.html` |
 
 ## 6. Pruebas, métricas y resultados
 
-Ver [`docs/pruebas.md`](docs/pruebas.md): casos de prueba, logs reales de la simulación y métricas de latencia.
+Ver [`docs/pruebas.md`](docs/pruebas.md): 13 casos de prueba superados, logs reales de la simulación (`docs/logs/`) y los fallos que encontraron las pruebas. La guía de demo, vídeo y defensa está en [`docs/defensa.md`](docs/defensa.md).
+
+| Métrica | Valor |
+|---|---|
+| Latencia de la máquina de estados (detección → relé) | 0,45–0,55 ms (1,6 ms al entrar en ALARMA) |
+| Latencia ISR del pulsador → zumbador OFF | 0,96 ms |
+| Peor iteración de `loop()` | 7,1 ms (antes del fix NVS: 113,5 ms) |
+| RTT con el broker MQTT | 207 ms |
 
 ## 7. Gestión del proyecto (Git)
 * Rama `main` estable y ramas `feature/*` para cada funcionalidad (por ejemplo, `feature/mqtt`), integradas con *merge*.
